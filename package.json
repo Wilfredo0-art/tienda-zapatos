@@ -5,6 +5,7 @@
   "engines": { "node": ">=22.13" },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/server.js",
+    "publicar": "node --disable-warning=ExperimentalWarning src/publicar.js",
     "test": "node --disable-warning=ExperimentalWarning --test"
   },
   "dependencies": { "express": "^5.1.0" }

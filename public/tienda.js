@@ -2,6 +2,7 @@ import { dibujo, imagen, fotosDe, soles, el, api } from './zapatos.js';
 const $ = (s) => document.querySelector(s);
 const leer = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } };
+const FIJA = 'fija' in document.documentElement.dataset; // GitHub Pages: sin servidor
 let T, talla = null, categoria = null, elegidas = {}, carrito = leer('carrito', []);
 const cant = (p, t) => p.stock.find((s) => s.talla === t)?.cantidad ?? 0;
 const opcion = (texto, activa, onclick, extra = {}) => el('button', { type: 'button', textContent: texto, onclick, 'aria-pressed': String(activa), ...extra });
@@ -33,7 +34,7 @@ function abrirFicha(id) {
   const ver = () => {
     num.replaceChildren(...p.stock.map((s) => opcion(s.talla, s.talla === sel, () => { sel = elegidas[id] = s.talla; ver(); }, { disabled: !s.cantidad, title: s.cantidad ? '' : 'Agotada' })));
     boton.disabled = !sel; boton.textContent = sel ? 'Agregar al carrito' : 'Elige tu talla';
-    const q = cant(p, sel); nota.textContent = !sel ? 'Las tallas tachadas están agotadas.' : q === 1 ? `Queda 1 par en talla ${sel}.` : `Quedan ${q} pares en talla ${sel}.`;
+    const q = cant(p, sel); nota.textContent = !sel ? 'Las tallas tachadas están agotadas.' : FIJA ? 'La tienda confirma la disponibilidad al recibir tu pedido.' : q === 1 ? `Queda 1 par en talla ${sel}.` : `Quedan ${q} pares en talla ${sel}.`;
   };
   boton.onclick = () => {
     const l = carrito.find((x) => x.producto === id && x.talla === sel);
@@ -73,6 +74,13 @@ $('#compra').entrega.onchange = (e) => { $('#l-dir').hidden = e.target.value !==
 $('#compra').onsubmit = async (e) => {
   e.preventDefault();
   const f = e.target, err = f.querySelector('.error'), b = f.querySelector('button');
+  if (FIJA) {
+    const d = Object.fromEntries(new FormData(f)), ps = carrito.map((l) => ({ ...l, p: T.productos.find((x) => x.id === l.producto) }));
+    window.open(enlaceWa(['Hola, quiero hacer este pedido:', ...ps.map((l) => `- ${l.cantidad} x ${l.p.nombre}, talla ${l.talla}: ${soles(l.p.precio * l.cantidad)}`),
+      `Total: ${soles(ps.reduce((s, l) => s + l.p.precio * l.cantidad, 0))}`, `Nombre: ${d.nombre}`, `Celular: ${d.telefono}`, d.entrega === 'envio' ? `Envío a: ${d.direccion}` : 'Recojo en tienda'].join('\n')), '_blank', 'noopener');
+    $('#listo').replaceChildren(el('h2', { textContent: 'Falta enviarlo en WhatsApp' }), el('p', { textContent: 'Se abrió WhatsApp con tu pedido escrito. Presiona enviar ahí para que la tienda lo reciba.' }));
+    $('#listo').hidden = false; return;
+  }
   err.textContent = ''; b.disabled = true;
   try {
     const o = await api('/api/pedidos', { ...Object.fromEntries(new FormData(f)), items: carrito });
@@ -122,10 +130,15 @@ $('#abrir-chat').onclick = $('#ayuda button').onclick = async () => {
 $('#cerrar-chat').onclick = () => { const b = $(conWhatsapp() ? '#ir-wa' : '#abrir-chat'); $('#chat').hidden = true; b.hidden = false; clearInterval(reloj); b.focus(); };
 $('#chat form').onsubmit = (e) => { e.preventDefault(); const i = $('#chat input'), t = i.value.trim(); if (t && !ocupado) { i.value = ''; decir(t); } };
 
-async function cargar() { T = await api('/api/tienda'); pintar(); pintarCarrito(); }
+async function cargar() { T = await api(FIJA ? 'tienda.json' : '/api/tienda'); pintar(); pintarCarrito(); }
 try {
   await cargar();
   document.title = $('#marca').textContent = T.nombre;
+  if (FIJA) {
+    $('#ayuda button').hidden = true;
+    $('#compra .boton').textContent = 'Enviar pedido por WhatsApp';
+    $('#compra .nota').textContent = 'No se cobra nada aquí. Se abrirá WhatsApp con tu pedido escrito para que lo envíes.';
+  }
   $('#portada').append(T.portada ? imagen({ foto: T.portada }) : dibujo('running', '#2447b8'));
   if (conWhatsapp()) {
     for (const e of [$('#wa'), $('#ir-wa')]) Object.assign(e, { href: enlaceWa('Hola, quiero ver los modelos'), hidden: false });

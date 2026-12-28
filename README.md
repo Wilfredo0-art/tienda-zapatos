@@ -13,6 +13,9 @@ Doble clic en `INICIAR.bat` (requiere Node 22.13 o superior).
 - Modelos, fotos, precios y stock: en el panel, pestaña Productos. El catálogo inicial es de ejemplo.
 - `.env` (copiar de `.env.example`): clave de IA y canales de Meta, ambos opcionales.
 
+## Página pública (GitHub Pages)
+`npm run publicar` genera `docs/`: catálogo y carrito que envían el pedido por WhatsApp. No tiene panel, stock en vivo ni bot. Repetirlo y subir los cambios cuando cambien precios o modelos.
+
 ## Datos
 Todo queda en la carpeta `datos/`. Para respaldar, detener la tienda y copiar esa carpeta.
 
