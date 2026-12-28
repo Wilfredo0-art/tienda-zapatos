@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Simulador de canales</title><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="simulador.css"></head><body>
+<header><h1>Simulador de canales</h1><span><a href="/">Tienda</a><a href="/dueno">Panel del dueño</a></span></header>
+<main><section id="chat"><div id="canales" role="group" aria-label="Canal"></div><div id="mensajes" aria-live="polite"></div><div id="opciones"></div><p class="error" role="alert"></p>
+<form><input aria-label="Mensaje del cliente" placeholder="Escribe como si fueras el cliente" maxlength="500" autocomplete="off"><button class="boton">Enviar</button></form></section>
+<aside><h2>Escribe como un cliente</h2><p>El bot responde con los modelos, precios y stock de la tienda.</p><p id="estado" role="status"></p><p>Cada pedido llega al <a href="/dueno">panel del dueño</a> y descuenta stock. Si era una prueba, cancélalo ahí y los pares vuelven.</p><p class="suave">Es una simulación: no se envía nada a WhatsApp, Messenger ni Instagram.</p></aside></main>
+<script type="module" src="simulador.js"></script></body></html>

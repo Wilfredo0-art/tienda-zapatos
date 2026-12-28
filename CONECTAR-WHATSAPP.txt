@@ -1,0 +1,25 @@
+CÓMO HACER QUE EL BOT RESPONDA SOLO EN WHATSAPP
+
+El bot, las fotos y los botones ya están programados. Falta unir tu número con la tienda.
+
+ANTES
+- Número solo del negocio, que reciba SMS o llamadas.
+- Cuenta de Facebook del dueño y un método de pago para Meta.
+- La tienda en una dirección https encendida todo el día. Para ensayar sirve un túnel a esta computadora.
+
+1. En developers.facebook.com crea una app para WhatsApp. Meta te da un número de prueba.
+2. Copia .env.example como .env y completa:
+   URL_PUBLICA         dirección https de la tienda
+   VERIFY_TOKEN        una palabra larga inventada por ti
+   APP_SECRETS         clave secreta de la app
+   WHATSAPP_TOKEN      token de acceso (para uso diario, uno permanente de usuario del sistema)
+   WHATSAPP_PHONE_ID   identificador del número, no el número
+3. Cierra la tienda y abre INICIAR.
+4. En la app, configura el webhook: URL_PUBLICA + /webhook, con el mismo VERIFY_TOKEN. Suscribe el campo messages.
+5. Escribe desde tu celular al número de prueba. Debe responder el bot.
+6. Cuando funcione, agrega y registra el número real, y cambia WHATSAPP_PHONE_ID.
+
+No compartas el archivo .env ni sus claves por chat.
+
+COSTO
+Cada foto cuenta como un mensaje, por eso el bot manda 5 como máximo por respuesta. Revisa la tarifa vigente de Meta para Perú.

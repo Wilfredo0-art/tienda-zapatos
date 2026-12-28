@@ -1,0 +1,43 @@
+IMÁGENES DE LA TIENDA
+Guarda cada imagen en esta carpeta con el nombre indicado (PNG, JPG o WEBP) y recarga la tienda.
+
+1) PEGA ESTO PRIMERO EN CHATGPT
+
+Vas a generar fotos de producto para el catálogo de una tienda de zapatos. Te pediré un calzado por mensaje y todas las fotos deben parecer de la misma sesión. Reglas para todas:
+- Fotografía de estudio realista, imagen horizontal 3:2.
+- Un solo zapato, de perfil exacto, con la punta hacia la derecha, completo y centrado. Ocupa cerca del 75% del ancho, con aire en los cuatro lados.
+- Cámara a la altura del zapato, sin deformación de lente.
+- Fondo liso y uniforme de color #E8EDF7, sin objetos ni horizonte visible.
+- Luz suave desde arriba a la izquierda y sombra corta y tenue debajo.
+- Materiales con textura real: costuras, grano del cuero, tejido.
+- Diseño original y genérico: sin logotipos, sin texto y sin parecerse a una marca conocida.
+- Sin pies, personas, cajas ni marcas de agua.
+Genera una sola imagen por mensaje. Responde "listo" y espera el primer calzado.
+
+2) LUEGO, UNO POR MENSAJE
+
+ruta      > Zapatilla urbana baja de lona azul cobalto, cordones blancos y suela plana de goma blanca.
+trote     > Zapatilla deportiva para correr, de malla transpirable rojo anaranjado, refuerzos granate y suela blanca gruesa de espuma.
+patio     > Zapatilla urbana baja de cuero blanco hueso, talón gris claro, cordones blancos y suela blanca. Que el borde se distinga bien del fondo.
+pista     > Zapatilla deportiva para correr, de malla verde petróleo, detalles verde oscuro y suela blanca curva.
+cumbre    > Botín de cuero marrón miel con cordones crema, caña a la altura del tobillo y suela oscura con relieve.
+lluvia    > Botín de cuero negro grafito con cordones, caña a la altura del tobillo y suela negra con relieve.
+nogal     > Mocasín de cuero marrón nogal con antifaz, costura visible en la puntera y tacón bajo.
+gala      > Zapato de vestir de cuero negro lustrado con cordones finos, puntera marcada y tacón bajo.
+brisa     > Sandalia plana de cuero color miel con tiras cruzadas, correa al tobillo y plantilla clara.
+
+portada   > Zapatilla deportiva para correr azul cobalto con suela blanca, de perfil y con la punta hacia la derecha. Esta vez con fondo transparente y sin sombra, en PNG.
+
+3) OTROS TIPOS
+Primero agrega el modelo en el panel del dueño (Productos, Agregar un modelo) con este mismo nombre.
+
+paloma    > Zapato de taco alto de cuero rojo vino, punta fina y taco delgado.
+danza     > Ballerina plana de cuero rosa palo con un lazo pequeño.
+recreo    > Zapato escolar de cuero negro con correa ajustable y suela de goma resistente.
+sierra    > Bota de caña alta de cuero marrón oscuro con cierre lateral y tacón bajo.
+brinco    > Zapatilla infantil celeste y amarilla con dos correas ajustables y suela blanca.
+marea     > Sandalia de plataforma de yute con tiras negras.
+siesta    > Pantufla cerrada de paño gris con forro de lana y suela blanda.
+
+SI UNA SALE DISTINTA
+Rehaz esta imagen con el mismo encuadre, fondo #E8EDF7, luz y tamaño que la primera. Mantén el diseño del zapato.

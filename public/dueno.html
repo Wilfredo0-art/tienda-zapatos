@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Panel del dueño</title><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="dueno.css"></head><body>
+<form id="entrar" hidden><h1>Panel del dueño</h1><label>Clave<input type="password" name="clave" autocomplete="current-password" required></label><p class="error" role="alert"></p><button class="boton">Entrar</button></form>
+<div id="panel" hidden>
+<header><h1>Panel del dueño</h1><nav></nav><span><a href="/simulador" target="_blank" id="sim" hidden>Simular canales</a> <a href="/" target="_blank">Ver tienda</a> <button class="enlace" id="salir">Salir</button></span></header>
+<p class="error" id="aviso" role="alert"></p><main></main></div>
+<script type="module" src="dueno.js"></script></body></html>

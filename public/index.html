@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tienda de zapatos</title><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="tienda.css"></head><body>
+<header><a href="/" id="marca"></a><nav id="categorias" aria-label="Categorías"></nav><button id="ver-carrito" type="button">Carrito</button></header>
+<main>
+<section id="inicio"><h1>Zapatos que sí hay en tu talla</h1><div id="portada"></div>
+<div id="elegir"><h2 id="t-talla">¿Qué talla calzas?</h2><div id="tallas" role="group" aria-labelledby="t-talla"></div></div></section>
+<section id="catalogo"><div class="encabezado"><h2 id="cuenta" aria-live="polite"></h2><button id="limpiar" class="enlace" type="button" hidden>Ver todos los modelos</button></div><div id="productos"></div></section>
+<section id="ayuda"><h2>¿No sabes cuál elegir?</h2><p>Dinos tu talla y qué buscas. Te mandamos fotos, precios y detalles, y tomamos tu pedido ahí mismo.</p><div class="vias"><a id="wa" class="boton" target="_blank" rel="noopener" hidden>Escribir por WhatsApp</a><button class="enlace" type="button">Preguntar en esta página</button></div></section>
+</main>
+<footer id="pie"></footer>
+<dialog id="carrito" aria-labelledby="t-carrito"><div class="cab"><h2 id="t-carrito">Tu carrito</h2><button class="enlace" id="cerrar-carrito">Cerrar</button></div>
+<div id="lineas"></div>
+<form id="compra">
+<label>Nombre<input name="nombre" autocomplete="name" required maxlength="80"></label>
+<label>Celular<input name="telefono" type="tel" autocomplete="tel" required></label>
+<label>Entrega<select name="entrega"><option value="recojo">Recojo en tienda</option><option value="envio">Envío a domicilio</option></select></label>
+<label id="l-dir" hidden>Dirección<input name="direccion" autocomplete="street-address" maxlength="200"></label>
+<p class="suave nota">No se cobra nada aquí. La tienda te contacta para coordinar el pago y la entrega.</p>
+<p class="error" role="alert"></p><button class="boton">Hacer pedido</button></form>
+<div id="listo" hidden></div></dialog>
+<dialog id="ficha" aria-labelledby="t-ficha"></dialog>
+<a id="ir-wa" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-5.2 3.7A.5.5 0 0 1 6 21.300V18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/><g fill="var(--wa)"><circle cx="7.500" cy="10.500" r="1.400"/><circle cx="12" cy="10.500" r="1.400"/><circle cx="16.500" cy="10.500" r="1.400"/></g></svg>WhatsApp</a>
+<button id="abrir-chat" class="boton" aria-expanded="false" aria-controls="chat">Escríbenos</button>
+<section id="chat" aria-label="Chat con la tienda" hidden><div class="cab"><h2>Escríbenos</h2><button class="enlace" id="cerrar-chat">Cerrar</button></div>
+<div id="mensajes" aria-live="polite"></div><div id="opciones"></div><p class="error" role="alert"></p>
+<form><input aria-label="Tu mensaje" placeholder="Escribe tu mensaje" maxlength="500" autocomplete="off"><button class="boton">Enviar</button></form></section>
+<script type="module" src="tienda.js"></script></body></html>

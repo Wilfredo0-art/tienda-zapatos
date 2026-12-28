@@ -1,0 +1,11 @@
+body{background:var(--niebla);height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:16px clamp(16px,4vw,48px)}h1{font-size:22px}header a{margin-left:20px}a{color:var(--azul)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px;width:100%;max-width:1120px;margin:auto;height:100%;padding:0 clamp(16px,4vw,48px) 28px}
+#chat{background:#fff;border-radius:18px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;overflow:hidden;min-height:0}
+#canales{display:flex;gap:6px;padding:14px 18px;border-bottom:1px solid var(--linea)}#canales button{flex:1;background:none;border:0;border-radius:999px;padding:9px;font-weight:600}#canales button:hover{background:var(--niebla)}#canales button[aria-pressed=true]{background:var(--c);color:#fff}
+#mensajes{overflow:auto;padding:20px;display:flex;flex-direction:column;gap:8px}
+.m{flex-shrink:0;max-width:76%;padding:10px 14px;border-radius:14px;background:var(--niebla);white-space:pre-line;overflow-wrap:anywhere;align-self:flex-start}.m.cliente{align-self:flex-end;background:var(--c);color:#fff}.m.dueno{background:var(--aviso)}.m small{display:block;font-weight:600}
+#opciones{display:flex;flex-wrap:wrap;gap:6px;padding:0 20px 14px;max-height:130px;overflow:auto}#opciones button{background:#fff;border:1.5px solid var(--c);color:var(--c);border-radius:999px;padding:6px 13px;font-size:15px}
+.error{padding:0 20px 10px}form{display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--linea)}form input{flex:1}
+aside h2{font-size:26px;margin-top:12px}aside p{margin:12px 0}#estado{font-weight:600}#estado:empty{display:none}
+@media(max-width:820px){body{height:auto}main{grid-template-columns:1fr;height:auto}#chat{height:72vh}.m{max-width:86%}}
