@@ -1,6 +1,7 @@
 // Genera docs/: versión fija de la tienda para GitHub Pages. El pedido se envía por WhatsApp.
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { openDb } from './db.js';
+import { leerFotos } from './fotos.js';
 import { limpiar } from './guiado.js';
 
 const tienda = JSON.parse(readFileSync('tienda.json', 'utf8').replace(/^\uFEFF/, ''));
@@ -11,17 +12,16 @@ mkdirSync('docs/modelos', { recursive: true });
 cpSync('public/fonts', 'docs/fonts', { recursive: true });
 for (const f of ['base.css', 'tienda.css', 'tienda.js', 'zapatos.js']) copyFileSync('public/' + f, 'docs/' + f);
 
-const archivos = readdirSync('modelos').sort((a, b) => /webp$/i.test(b) - /webp$/i.test(a)).reverse();
-const buscar = (n) => archivos.findLast((f) => /\.(png|jpe?g|webp)$/i.test(f) && limpiar(f.replace(/(\.(png|jpe?g|webp))+$/i, '')).trim() === limpiar(n));
+const im = leerFotos('modelos');
+db.activar((n) => im.has(limpiar(n)));
 const copiar = (origen, f) => { copyFileSync(origen + f, 'docs/modelos/' + f); return 'modelos/' + encodeURIComponent(f); };
-const productos = db.productos().map(({ descripcion, visible, ...p }) => {
-  const f = p.foto ? null : buscar(p.nombre);
+const productos = db.productos().map(({ descripcion, visible, espera, ...p }) => {
+  const x = im.get(limpiar(p.nombre)), vistas = p.foto ? {} : Object.fromEntries(Object.entries(x?.vistas ?? {}).map(([n, f]) => [n, copiar('modelos/', f)]));
   // Solo se publica si hay o no hay, no cuántos pares quedan
-  return { ...p, stock: p.stock.map((s) => ({ talla: s.talla, cantidad: s.cantidad ? 10 : 0 })),
-    foto: p.foto ? copiar('datos/fotos/', p.foto.split('/').at(-1)) : f ? copiar('modelos/', f) : null };
+  return { ...p, vistas, stock: p.stock.map((s) => ({ talla: s.talla, cantidad: s.cantidad ? 10 : 0 })),
+    foto: p.foto ? copiar('datos/fotos/', p.foto.split('/').at(-1)) : vistas[1] ? null : x?.plana ? copiar('modelos/', x.plana) : null };
 });
-const portada = buscar('portada');
-writeFileSync('docs/tienda.json', JSON.stringify({ ...tienda, portada: portada ? copiar('modelos/', portada) : null, productos }));
+writeFileSync('docs/tienda.json', JSON.stringify({ ...tienda, productos }));
 writeFileSync('docs/.nojekyll', '');
 writeFileSync('docs/index.html', readFileSync('public/index.html', 'utf8')
   .replace('<html lang="es">', '<html lang="es" data-fija>').replace('<a href="/" id="marca">', '<a href="./" id="marca">')

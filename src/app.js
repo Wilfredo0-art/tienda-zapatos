@@ -1,11 +1,12 @@
 import express from 'express';
 import { createHmac, createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse, send as enviarMeta } from './channels.js';
 import { ESTADOS, TIPOS, PedidoError } from './db.js';
 import { guiado, limpiar, soles } from './guiado.js';
+import { leerFotos } from './fotos.js';
 import { conIA } from './ia.js';
 
 const PUBLICO = fileURLToPath(new URL('../public', import.meta.url));
@@ -32,19 +33,25 @@ export function crearApp({ db, tienda, clave, datos, env = process.env, enviar =
   const fotos = join(datos, 'fotos');
   mkdirSync(fotos, { recursive: true });
   mkdirSync(modelos, { recursive: true });
-  // Imágenes sueltas en modelos/: se unen al producto por el nombre del archivo
-  const imagenes = () => new Map(readdirSync(modelos).sort((a, b) => /webp$/i.test(b) - /webp$/i.test(a)).flatMap((f) => {
-    const m = /^(.+?)(\.(png|jpe?g|webp))+$/i.exec(f);
-    return m ? [[limpiar(m[1]).trim(), '/modelos/' + encodeURIComponent(f)]] : [];
-  }));
+  // Se leen en cada consulta: una foto nueva aparece al recargar
+  const ruta = (f) => '/modelos/' + encodeURIComponent(f);
+  const conFoto = (lista) => {
+    const im = leerFotos(modelos);
+    db.activar((n) => im.has(limpiar(n)));
+    return lista().map((p) => {
+      const x = im.get(limpiar(p.nombre));
+      const vistas = Object.fromEntries(Object.entries(x?.vistas ?? {}).map(([n, f]) => [n, ruta(f)]));
+      const plana = x?.plana ?? x?.vistas[1];
+      return { ...p, foto: p.foto ?? (plana ? ruta(plana) : null), vistas: p.foto ? {} : vistas };
+    });
+  };
   // Hasta 5 por respuesta: en WhatsApp cada foto cuenta como un mensaje
   const paraChat = (ids = []) => {
-    const ps = conFoto(db.productos());
+    const ps = conFoto(() => db.productos());
     return [...new Set(ids)].map((id) => ps.find((p) => p.id === id)).filter((p) => p?.foto).slice(0, 5).map((p) => ({ foto: p.foto, pie: `${p.nombre}, ${soles(p.precio)}` }));
   };
   // Meta descarga la foto desde internet y WhatsApp solo acepta JPG o PNG
   const paraMeta = (fotos) => (env.URL_PUBLICA ? fotos.filter((f) => /\.(jpe?g|png)$/i.test(f.foto)).map((f) => ({ link: env.URL_PUBLICA.replace(/\/$/, '') + f.foto, pie: f.pie })) : []);
-  const conFoto = (ps) => { const im = imagenes(); return ps.map((p) => ({ ...p, foto: p.foto ?? im.get(limpiar(p.nombre)) ?? null })); };
   const seguro = env.HTTPS === 'si';
   if (seguro) app.set('trust proxy', 1);
   app.disable('x-powered-by');
@@ -86,7 +93,7 @@ export function crearApp({ db, tienda, clave, datos, env = process.env, enviar =
   }
 
   // ---------- Tienda ----------
-  app.get('/api/tienda', (_q, res) => res.json({ ...tienda, portada: imagenes().get('portada') ?? null, productos: conFoto(db.productos()) }));
+  app.get('/api/tienda', (_q, res) => res.json({ ...tienda, productos: conFoto(() => db.productos()) }));
 
   const pedidosPorIp = limite(10, 10 * 60e3);
   app.post('/api/pedidos', (req, res) => {
@@ -205,7 +212,7 @@ export function crearApp({ db, tienda, clave, datos, env = process.env, enviar =
     const descripcion = typeof b.descripcion === 'string' ? b.descripcion.trim().slice(0, 400) : undefined;
     return { nombre, descripcion, precio: Math.round(precio * 100) / 100, stock: Object.fromEntries(stock), visible: !!b.visible };
   };
-  d.get('/productos', (_q, res) => res.json(conFoto(db.productos(true))));
+  d.get('/productos', (_q, res) => res.json(conFoto(() => db.productos(true))));
   d.post('/productos', (req, res) => {
     const p = leerProducto(req.body), categoria = texto(req.body?.categoria, 40);
     if (p.error || !categoria) return res.status(400).json({ error: p.error ?? 'Escribe la categoría.' });

@@ -20,6 +20,26 @@ const EJEMPLO = [
   ['Sierra', 'Botas', 'botin', '#4a2a1c', 329, [36, 40]],
 ];
 
+const NUEVOS = [
+  ['Brinco', 'Infantil', 'running', '#5fb8e6', 99, [27, 34], 'Zapatilla infantil celeste y amarilla con dos correas ajustables.'],
+  ['Marea', 'Sandalias', 'sandalia', '#b08d57', 119, [35, 40], 'Sandalia de plataforma con tiras negras.'],
+  ['Siesta', 'Pantuflas', 'mocasin', '#8b8f98', 59, [36, 43], 'Pantufla cerrada gris con forro abrigador.'],
+  ['Andina', 'Zapatillas', 'running', '#6b7a34', 239, [38, 43], 'Zapatilla de montaña verde oliva y naranja, suela con tacos profundos.'],
+  ['Cancha', 'Zapatillas', 'botin', '#efeef4', 229, [38, 43], 'Zapatilla de básquet de caña alta, blanca con detalles morados.'],
+  ['Lienzo', 'Zapatillas', 'botin', '#d9a21b', 139, [35, 42], 'Zapatilla de caña alta color mostaza con cordones blancos.'],
+  ['Bruma', 'Zapatillas', 'running', '#c9ccd2', 159, [35, 42], 'Zapatilla tejida gris claro, se calza sin cordones.'],
+  ['Trigo', 'Sandalias', 'mocasin', '#d8bf94', 79, [35, 41], 'Alpargata color arena con suela de yute.'],
+  ['Roble', 'Botines', 'botin', '#4d2f1f', 269, [38, 43], 'Botín marrón oscuro con elástico lateral, sin cordones.'],
+  ['Faena', 'Botas', 'botin', '#cf9535', 249, [38, 43], 'Bota de trabajo ocre con suela gruesa antideslizante.'],
+  ['Notable', 'Zapatos', 'vestir', '#a65f2e', 209, [38, 43], 'Zapato derby color coñac con cordones.'],
+  ['Hebilla', 'Zapatos', 'vestir', '#6b1f2b', 229, [38, 43], 'Zapato de vestir burdeos con doble hebilla.'],
+  ['Perla', 'Tacos', 'vestir', '#ece4d4', 169, [35, 39], 'Zapato de taco bajo color marfil, punta redonda.'],
+  ['Fiesta', 'Tacos', 'sandalia', '#c9a24a', 189, [35, 39], 'Sandalia dorada de taco alto con tiras finas.'],
+  ['Costa', 'Sandalias', 'sandalia', '#22365f', 129, [38, 43], 'Sandalia deportiva azul marino con tres correas ajustables.'],
+  ['Orilla', 'Sandalias', 'sandalia', '#26282d', 49, [36, 43], 'Sandalia de baño negra de una banda ancha.'],
+  ['Tempo', 'Zapatillas', 'urbana', '#a8cf2f', 169, [37, 43], 'Zapatilla de fútbol sala verde lima y negro, suela plana.'],
+];
+
 // Descripciones de ejemplo: el dueño las corrige en el panel con los datos reales
 const DETALLE = {
   Ruta: 'Zapatilla urbana de lona azul con costura a la vista, cordones blancos y suela plana de goma.',
@@ -102,10 +122,22 @@ export function openDb(file) {
       for (const [n, d] of Object.entries(DETALLE)) run('UPDATE productos SET descripcion=? WHERE nombre=?', d, n);
     });
 
+  // Versión 4: modelos preparados. visible=2 significa que aparecerán cuando llegue su foto.
+  if (get('PRAGMA user_version').user_version < 4)
+    tx(() => {
+      NUEVOS.forEach(([nombre, categoria, tipo, color, precio, [a, b], descripcion], i) => {
+        if (get('SELECT 1 FROM productos WHERE nombre=?', nombre)) return;
+        const stock = {};
+        for (let t = a; t <= b; t++) stock[t] = (t * 5 + i * 3) % 6;
+        run('UPDATE productos SET visible=2, descripcion=? WHERE id=?', descripcion, crearProducto({ nombre, categoria, tipo, color, precio, stock }));
+      });
+      db.exec('PRAGMA user_version = 4');
+    });
+
   const productos = (todos = false) => {
     const tallas = Map.groupBy(all('SELECT * FROM stock ORDER BY talla'), (s) => s.producto);
     return all(`SELECT * FROM productos ${todos ? '' : 'WHERE visible=1'} ORDER BY id`)
-      .map((p) => ({ ...p, visible: !!p.visible, stock: (tallas.get(p.id) ?? []).map(({ talla, cantidad }) => ({ talla, cantidad })) }));
+      .map((p) => ({ ...p, visible: p.visible === 1, espera: p.visible === 2, stock: (tallas.get(p.id) ?? []).map(({ talla, cantidad }) => ({ talla, cantidad })) }));
   };
 
   const items = (id) => all('SELECT producto, nombre, talla, cantidad, precio FROM pedido_items WHERE pedido=?', id);
@@ -121,6 +153,9 @@ export function openDb(file) {
       if (r.changes) guardarStock(id, p.stock);
       return r.changes > 0;
     }),
+    activar: (conFoto) => {
+      for (const p of all('SELECT id, nombre FROM productos WHERE visible=2')) if (conFoto(p.nombre)) run('UPDATE productos SET visible=1 WHERE id=?', p.id);
+    },
     ponerFoto: (id, foto) => run('UPDATE productos SET foto=? WHERE id=?', foto, id).changes > 0,
 
     // Precio y stock salen siempre de la base, nunca de lo que diga el chat o el navegador

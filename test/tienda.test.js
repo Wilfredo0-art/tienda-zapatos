@@ -106,11 +106,14 @@ test('WhatsApp usa el mismo panel y no pide el celular', async () => {
 
 test('las imágenes de modelos/ se asignan por nombre', async () => {
   const modelos = mkdtempSync(join(tmpdir(), 'm-'));
-  for (const f of ['Ruta.png', 'gala.JPG.jpg', 'portada.webp', 'PROMPTS.txt']) writeFileSync(join(modelos, f), 'x');
+  for (const f of ['Ruta.png', 'gala.JPG.jpg', 'trote-1.png', 'trote-4.png', 'marea-1.png', 'PROMPTS.txt']) writeFileSync(join(modelos, f), 'x');
   const x = await abrir({ modelos });
   const { j } = await x.cliente()('/api/tienda');
   const foto = (n) => j.productos.find((p) => p.nombre === n).foto;
-  assert.deepEqual([foto('Ruta'), foto('Gala'), foto('Nogal'), j.portada], ['/modelos/Ruta.png', '/modelos/gala.JPG.jpg', null, '/modelos/portada.webp']);
+  assert.deepEqual([foto('Ruta'), foto('Gala'), foto('Nogal'), foto('Trote')], ['/modelos/Ruta.png', '/modelos/gala.JPG.jpg', null, '/modelos/trote-1.png']);
+  assert.deepEqual(j.productos.find((p) => p.nombre === 'Trote').vistas, { 1: '/modelos/trote-1.png', 4: '/modelos/trote-4.png' });
+  assert.ok(foto('Marea')); // un modelo en espera aparece al llegar su foto
+  assert.equal(j.productos.some((p) => p.nombre === 'Siesta'), false);
   assert.equal((await fetch(x.u + foto('Ruta'))).status, 200);
   x.cerrar();
 });

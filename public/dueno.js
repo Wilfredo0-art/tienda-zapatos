@@ -90,7 +90,7 @@ async function productos() {
       const r = await fetch(D + `productos/${p.id}/foto`, { method: 'POST', headers: { 'content-type': foto.files[0].type }, body: foto.files[0] });
       if (!r.ok) throw Object.assign(new Error((await r.json()).error), { status: r.status }); productos();
     });
-    return el('div', { className: 'prod' }, el('div', { className: 'foto' }, imagen(p)), el('div', {}, el('div', { className: 'campos' }, el('label', {}, 'Modelo', nombre), el('label', {}, 'Precio (S/)', precio), el('label', {}, 'Foto', foto), el('label', { className: 'marca' }, visible, 'Visible en la tienda')), el('label', { className: 'desc' }, 'Descripción que envía el chat', detalle), t, g));
+    return el('div', { className: 'prod' }, el('div', { className: 'foto' }, imagen(p)), el('div', {}, el('div', { className: 'campos' }, el('label', {}, 'Modelo', nombre), el('label', {}, 'Precio (S/)', precio), el('label', {}, 'Foto', foto), el('label', { className: 'marca' }, visible, p.espera ? 'Aparecerá cuando tenga foto' : 'Visible en la tienda')), el('label', { className: 'desc' }, 'Descripción que envía el chat', detalle), t, g));
   }));
 }
 
